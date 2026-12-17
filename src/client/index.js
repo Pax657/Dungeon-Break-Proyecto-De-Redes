@@ -4,7 +4,9 @@ import { PauseScene } from './scenes/PauseScene.js';
 import { CreditosScene } from './scenes/CreditosScene.js';
 import { JuegoScene } from './scenes/JuegoScene';
 import { GameOverScene } from './scenes/GameOverScene.js';
+import { messageManager } from './managers/MessageManager.js';
 
+window.messageManager = messageManager; //BORRAR DESPUÉS
 const config = {
     type: Phaser.AUTO,      // WebGL if available; otherwise, Canvas
     width: 1920,

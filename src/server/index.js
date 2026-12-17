@@ -1,6 +1,5 @@
 import express from 'express';
 import path from 'path';
-import { createServer } from 'http';
 
 
 // Registro de usuarios conectados
@@ -9,8 +8,9 @@ import { createConnectionController } from './controllers/connectionController.j
 import { createConnectionRoutes } from './routes/connection.js';
 import { createTimeController } from './controllers/timeController.js';
 import { createTimeRoutes } from './routes/time.js';
-
-import { setupGameWebSocket } from './websocket/gameWebSocket.js';
+import { createMessageService } from './services/messageService.js';
+import { createMessageController } from './controllers/messageController.js';
+import { createMessageRoutes } from './routes/message.js';
 
 const connectionService = createConnectionService();
 const connectionController = createConnectionController(connectionService);
@@ -18,6 +18,10 @@ const connectionRoutes = createConnectionRoutes(connectionController);
 
 const timeController = createTimeController();
 const timeRoutes = createTimeRoutes(timeController);
+
+const messageService = createMessageService();
+const messageController = createMessageController(messageService);
+const messageRoutes = createMessageRoutes(messageController);
 
 // Servidor
 const app = express();
@@ -27,18 +31,20 @@ const PORT = 8000;
 app.use(express.json());
 app.set('json spaces', 2);
 
-app.use(express.static(path.join(import.meta.dirname, '..', '..', 'dist')));
-app.use('/api/connected', connectionRoutes);
-app.use('/api/time', timeRoutes);
-
 // Log peticiones
 app.use((req, res, next) => {
     console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
     next();
 });
 
+app.use(express.static(path.join(import.meta.dirname, '..', '..', 'dist')));
+app.use('/api/connected', connectionRoutes);
+app.use('/api/time', timeRoutes);
+app.use('/api/messages', messageRoutes);
+
+
 app.use((req, res) => {
-    res.status(404).json({ error: 'Ruta no encontrada' });
+    res.status(404).json({error: 'Ruta no encontrada'});
 });
 
 app.use((err, req, res, next) => {
@@ -48,9 +54,6 @@ app.use((err, req, res, next) => {
     });
 });
 
-const server = createServer(app);
-setupGameWebSocket(server);
-
-server.listen(PORT, () => {
+app.listen(PORT, () => {
     console.log(`Servidor corriendo en http://localhost:${PORT}`);
 });
