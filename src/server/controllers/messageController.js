@@ -35,5 +35,12 @@ export function createMessageController(messageService) {
         res.status(204).end();
     }
 
+    async function login(req, res) {
+        const { email, password } = req.body;
+        const user = await userService.LOGIN(email, password); // usa tu función de login
+        if (!user) return res.status(401).json({ error: 'Correo o contraseña incorrectos' });
+        res.json({ id: user.id, email: user.email });
+    }
+
     return { getAll, getOne, create, update, remove };
 }

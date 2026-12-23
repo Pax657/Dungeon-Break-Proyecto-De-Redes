@@ -11,6 +11,9 @@ import { createTimeRoutes } from './routes/time.js';
 import { createMessageService } from './services/messageService.js';
 import { createMessageController } from './controllers/messageController.js';
 import { createMessageRoutes } from './routes/message.js';
+import { createUserService } from './services/userService.js';
+import { createUserController } from './controllers/userController.js';
+import { createUserRoutes } from './routes/userRoutes.js';
 
 const connectionService = createConnectionService();
 const connectionController = createConnectionController(connectionService);
@@ -30,6 +33,8 @@ const PORT = 8000;
 // Middleware
 app.use(express.json());
 app.set('json spaces', 2);
+const userController = createUserController(createUserService());
+app.use('/api/users', createUserRoutes(userController));
 
 // Log peticiones
 app.use((req, res, next) => {

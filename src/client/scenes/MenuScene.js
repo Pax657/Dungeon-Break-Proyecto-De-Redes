@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { showAuthUI } from '../managers/AuthUI.js';
+import { userManager } from '../managers/UserManager.js';
 
 export class MenuScene extends Phaser.Scene {
     constructor() {
@@ -13,8 +15,8 @@ export class MenuScene extends Phaser.Scene {
 
         this.load.image('Logo', 'assets/Sprites/Logo.png');
     }
-    create() {
-        // Para que la fuenta esté cargada desde el principio
+        create() {
+        // Para que la fuente esté cargada desde el principio
         document.fonts.load('72px TetrisFont').then(() => {
             this.crearMenu();
         });
@@ -59,6 +61,24 @@ export class MenuScene extends Phaser.Scene {
                     }
                 });
             });
+
+        let authBox = null;
+
+        const registerBtn = this.add.text(width / 2, 720, 'Registrarse', {
+            fontSize: '72px',
+            fontFamily: 'TetrisFont',
+            color: '#ffffff'
+        }).setOrigin(0.5)
+            .setInteractive({ useHandCursor: true })
+            .on('pointerover', () => registerBtn.setStyle({ color: '#006eff' }))
+            .on('pointerout', () => registerBtn.setStyle({ color: '#ffffff' }))
+            .on('pointerdown', () => {
+                if (authBox?.isConnected) return; // ya está abierta
+                authBox = showAuthUI((user) => this.registry.set('user', user));
+            });
+
+        // Cierra la cajita al cambiar de escena
+        this.events.once('shutdown', () => authBox?.remove());
 
         const creditsBtn = this.add.text(width / 2 + 750, 1000, 'Créditos', {
             fontSize: '64px',

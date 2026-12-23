@@ -1,0 +1,61 @@
+import { userManager } from './UserManager.js';
+
+export function showAuthUI(onLogin) {
+    let user = null;
+
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:10;background:#222;color:#fff;padding:16px;border-radius:8px';
+    box.innerHTML = `
+        <form>
+            <input name="email" type="email" placeholder="Correo" required>
+            <input name="password" type="password" placeholder="Contraseña" required>
+            <button value="login">Entrar</button>
+            <button value="register">Registrarse</button>
+            <button value="update" hidden>Guardar cambios</button>
+            <button type="button" id="play" hidden>Jugar</button>
+            <button type="button" id="close">Cerrar</button>
+            <p></p>
+        </form>`;
+    document.body.appendChild(box);
+
+    const form = box.querySelector('form');
+    const msg = box.querySelector('p');
+    const button = (value) => box.querySelector(`button[value="${value}"]`);
+    const play = box.querySelector('#play');
+
+    // Evita que el juego capture las teclas mientras escribes
+    box.addEventListener('keydown', (e) => e.stopPropagation());
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const action = e.submitter?.value || (user ? 'update' : 'login');
+        const { email, password } = Object.fromEntries(new FormData(form));
+
+        try {
+            if (action === 'register') {
+                await userManager.register(email, password);
+                msg.textContent = 'Usuario creado, ya puedes entrar';
+            } else if (action === 'login') {
+                user = await userManager.login(email, password);
+                msg.textContent = `Hola, ${user.email}`;
+                button('login').hidden = button('register').hidden = true;
+                button('login').disabled = button('register').disabled = true;
+                button('update').hidden = play.hidden = false;
+            } else {
+                user = await userManager.update(email, password);
+                msg.textContent = 'Datos actualizados';
+            }
+        } catch (err) {
+            msg.textContent = err.message;
+        }
+    });
+
+    play.addEventListener('click', () => {
+        box.remove();
+        onLogin(user);
+    });
+
+        box.querySelector('#close').addEventListener('click', () => box.remove());
+
+    return box;
+}

@@ -36,7 +36,7 @@ export default {
     })
   ],
 
-  // Development server with live reload
+   // Development server with live reload
   devServer: {
     static: {
       directory: path.join(import.meta.dirname, 'dist')
@@ -44,7 +44,14 @@ export default {
     compress: true,
     port: 3000,
     open: true, // Opens the browser automatically
-    hot: true
+    hot: true,
+    // Reenvía las peticiones /api al servidor Express
+    proxy: [
+      {
+        context: ['/api'],
+        target: 'http://localhost:8000'
+      }
+    ]
   },
 
   // Use polling to detect changes (virtualized environments don't emit file events)
