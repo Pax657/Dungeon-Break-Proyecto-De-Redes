@@ -80,13 +80,13 @@ export class MenuScene extends Phaser.Scene {
         // Cierra la cajita al cambiar de escena
         this.events.once('shutdown', () => authBox?.remove());
 
-        const creditsBtn = this.add.text(width / 2 + 750, 1000, 'Créditos', {
+        const creditsBtn = this.add.text(width / 2, 840, 'Créditos', {
             fontSize: '64px',
             fontFamily: 'TetrisFont',
             color: '#ffffff'
         }).setOrigin(0.5)
             .setInteractive({ useHandCursor: true })
-            .on('pointerover', () => creditsBtn.setStyle({ color: '#a2ff00' }))
+            .on('pointerover', () => creditsBtn.setStyle({ color: '#006eff' }))
             .on('pointerout', () => creditsBtn.setStyle({ color: '#ffffff' }))
             .on('pointerdown', () => {
                 creditsBtn.disableInteractive();

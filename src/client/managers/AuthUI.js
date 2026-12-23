@@ -4,17 +4,24 @@ export function showAuthUI(onLogin) {
     let user = null;
 
     const box = document.createElement('div');
-    box.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:10;background:#222;color:#fff;padding:16px;border-radius:8px';
+
+    
+
+        box.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:10;background:#ffffff;color:#000;padding:24px;border-radius:8px';
     box.innerHTML = `
         <form>
-            <input name="email" type="email" placeholder="Correo" required>
-            <input name="password" type="password" placeholder="Contraseña" required>
-            <button value="login">Entrar</button>
-            <button value="register">Registrarse</button>
-            <button value="update" hidden>Guardar cambios</button>
-            <button type="button" id="play" hidden>Jugar</button>
-            <button type="button" id="close">Cerrar</button>
-            <p></p>
+            <div style="display:flex;gap:8px;justify-content:center">
+                <input name="email" type="email" placeholder="Correo" required>
+                <input name="password" type="password" placeholder="Contraseña" required>
+            </div>
+            <div style="display:flex;gap:12px;justify-content:center;margin-top:24px">
+                <button value="login">Entrar</button>
+                <button value="register">Registrarse</button>
+                <button value="update" hidden>Guardar cambios</button>
+                <button type="button" id="play" hidden>Jugar</button>
+                <button type="button" id="close">Cerrar</button>
+            </div>
+            <p style="text-align:center;margin-bottom:0"></p>
         </form>`;
     document.body.appendChild(box);
 
