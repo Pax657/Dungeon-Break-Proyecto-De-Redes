@@ -5,5 +5,6 @@ export function createUserRoutes(userController) {
     router.post('/', userController.create);
     router.post('/login', userController.login);
     router.put('/:id', userController.update);
+    router.delete('/:id', userController.remove);
     return router;
 }

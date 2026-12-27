@@ -15,8 +15,8 @@ export class UserManager {
         return data;
     }
 
-    register(email, password) {
-        return this.request('/api/users', 'POST', { email, password });
+     register(username, email, password) {
+        return this.request('/api/users', 'POST', { username, email, password });
     }
 
     async login(email, password) {
@@ -24,9 +24,14 @@ export class UserManager {
         return this.user;
     }
 
-    async update(email, password) {
-        this.user = await this.request(`/api/users/${this.user.id}`, 'PUT', { email, password });
+    async update(username, email, password) {
+        this.user = await this.request(`/api/users/${this.user.id}`, 'PUT', { username, email, password });
         return this.user;
+    }
+
+    async remove(password) {
+        await this.request(`/api/users/${this.user.id}`, 'DELETE', { password });
+        this.user = null;
     }
 }
 

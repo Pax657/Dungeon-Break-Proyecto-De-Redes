@@ -9,12 +9,26 @@ export function createUserController(userService) {
         res.json(user);
     }
 
+        const needsName = (handler) => (req, res) => {
+        if (!req.body?.username?.trim()) {
+            return res.status(400).json({ error: 'Falta el nombre de usuario' });
+        }
+        handler(req, res);
+    };
+
     return {
-        create: (req, res) => send(req, res,
-            b => userService.POST(b.email, b.password), 409, 'Ese correo ya existe'),
+        create: needsName((req, res) => send(req, res,
+            b => userService.POST(b.username, b.email, b.password), 409, 'Ese correo ya existe')),
         login: (req, res) => send(req, res,
             b => userService.LOGIN(b.email, b.password), 401, 'Correo o contraseña incorrectos'),
-        update: (req, res) => send(req, res,
-            b => userService.PUT(Number(req.params.id), b.email, b.password), 400, 'No se pudo actualizar')
+        update: needsName((req, res) => send(req, res,
+            b => userService.PUT(Number(req.params.id), b.username, b.email, b.password), 400, 'No se pudo actualizar')),
+        remove: (req, res) => {
+            const { password } = req.body ?? {};
+            if (typeof password !== 'string' || !userService.DELETE(Number(req.params.id), password)) {
+                return res.status(401).json({ error: 'Contraseña incorrecta' });
+            }
+            res.json({ ok: true });
+        }
     };
 }
